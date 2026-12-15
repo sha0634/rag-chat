@@ -29,7 +29,8 @@ RESULTS_DIR = EVAL_DIR / "results"
 
 UNKNOWN_PHRASES = [
     "don't know", "do not know", "not mention", "doesn't mention", "does not mention",
-    "n't mention", "no information", "any information", "not provide", "n't provide", "not covered", "doesn't cover", "does not cover", "not specified",
+    "n't mention", "no information", "any information", "not provide", "n't provide",
+    "not covered", "doesn't cover", "does not cover", "not specified",
     "not include", "doesn't include", "does not include", "not contain", "doesn't contain",
     "does not contain", "not provided", "no mention", "unable to find", "couldn't find",
     "could not find", "not available", "not found", "doesn't say", "does not say",
@@ -135,7 +136,7 @@ def eval_answers(questions, backend, agent, mode, k, limit) -> dict:
                 text = "".join(answer(backend, q["question"], search(q["question"], k=k, mode=mode)))
                 n_searches = 1
             ok, why = grade_answer(q, text)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - record any failure as a failed question
             text, ok, why, n_searches = "", False, f"error: {type(e).__name__}: {e}", 0
         rows.append({"id": q["id"], "pass": ok, "why": why, "searches": n_searches,
                      "seconds": round(time.time() - start, 1), "answer": text})
@@ -153,9 +154,16 @@ def eval_answers(questions, backend, agent, mode, k, limit) -> dict:
 
 def save(report: dict, name: str) -> Path:
     RESULTS_DIR.mkdir(exist_ok=True)
-    path = RESULTS_DIR / f"{time.strftime('%Y%m%d-%H%M%S')}-{name}.json"
-    path.write_text(json.dumps(report, indent=2))
-    return path
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    for n in range(1000):  # never overwrite an earlier result from the same second
+        path = RESULTS_DIR / f"{stamp}{'' if n == 0 else f'-{n}'}-{name}.json"
+        try:
+            with open(path, "x", encoding="utf-8") as f:
+                f.write(json.dumps(report, indent=2))
+            return path
+        except FileExistsError:
+            continue
+    raise RuntimeError("could not find a free results filename")
 
 
 def main(argv=None) -> int:

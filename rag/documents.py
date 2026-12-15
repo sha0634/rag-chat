@@ -22,6 +22,14 @@ def get_collection():
     return _clients[path].get_or_create_collection(config.COLLECTION)
 
 
+def safe_filename(name: str) -> str:
+    """Strip directories from an uploaded filename (blocks ../ path traversal)."""
+    cleaned = Path(name.replace("\\", "/")).name.strip()
+    if cleaned in ("", ".", ".."):
+        raise ValueError(f"invalid filename: {name!r}")
+    return cleaned
+
+
 def read_file(path: Path) -> str:
     if path.suffix.lower() == ".pdf":
         return "\n".join(page.extract_text() or "" for page in PdfReader(path).pages)

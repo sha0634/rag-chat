@@ -1,0 +1,6 @@
+target-version = "py39"
+line-length = 130
+
+[lint]
+# pycodestyle, pyflakes, bugbear, pyupgrade, blind-except, implicit-str-concat, imports
+select = ["E", "F", "W", "B", "UP", "BLE", "ISC", "I"]

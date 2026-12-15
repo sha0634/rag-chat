@@ -12,12 +12,13 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.9", "3.12"]
+        python-version: ["3.10", "3.13"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -33,15 +34,37 @@ jobs:
 
       - run: pip install -r requirements-dev.txt
 
-      - name: Unit tests
-        run: pytest -q
+      - name: Lint
+        run: ruff check .
+
+      - name: Tests with coverage (live-model tests skip automatically)
+        run: pytest -q -rs --cov=rag --cov=eval --cov-report=term-missing --cov-fail-under=85
 
       - name: Retrieval eval (quality gate, no API calls)
         run: python -m eval.run --retrieval --k 2 --min-hit-rate 0.9
 
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install bandit pip-audit
+      - name: Static security scan
+        run: bandit -q -r rag eval app.py run.py ingest.py --severity-level medium
+      - name: Dependency vulnerability audit
+        # Ignored IDs have no fixed release yet and don't affect this app - see SECURITY.md.
+        run: >
+          pip-audit -r requirements.txt
+          --ignore-vuln PYSEC-2026-311 --ignore-vuln PYSEC-2026-3813
+          --ignore-vuln PYSEC-2026-3814 --ignore-vuln PYSEC-2026-3815
+          --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404
+          --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
+
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build image
         run: docker build -t rag-chat .

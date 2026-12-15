@@ -116,7 +116,7 @@ def _claude_agent(question, history, k, mode, on_search, client) -> AgentResult:
             try:
                 output = _run_search(block.input.get("query"), k, mode, result, on_search)
                 tool_results.append({"type": "tool_result", "tool_use_id": block.id, "content": output})
-            except Exception as e:  # report tool failures to the model instead of crashing
+            except Exception as e:  # noqa: BLE001 - report tool failures to the model instead of crashing
                 tool_results.append(
                     {"type": "tool_result", "tool_use_id": block.id, "content": f"Error: {e}", "is_error": True}
                 )
@@ -130,7 +130,10 @@ def _ollama_agent(question, history, k, mode, on_search, client) -> AgentResult:
     import ollama
 
     client = client or ollama.Client(host=config.OLLAMA_HOST)
-    tools = [{"type": "function", "function": {"name": "search_docs", "description": TOOL_DESCRIPTION, "parameters": TOOL_SCHEMA}}]
+    tools = [{
+        "type": "function",
+        "function": {"name": "search_docs", "description": TOOL_DESCRIPTION, "parameters": TOOL_SCHEMA},
+    }]
     messages = [{"role": "system", "content": config.AGENT_PROMPT}] + list(history) + [{"role": "user", "content": question}]
     result = AgentResult(answer="")
 
@@ -146,7 +149,7 @@ def _ollama_agent(question, history, k, mode, on_search, client) -> AgentResult:
             args = call.function.arguments or {}
             try:
                 output = _run_search(args.get("query"), k, mode, result, on_search)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - report tool failures to the model
                 output = f"Error: {e}"
             messages.append({"role": "tool", "content": output, "tool_name": call.function.name})
 

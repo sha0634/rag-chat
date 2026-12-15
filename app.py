@@ -7,7 +7,7 @@ import streamlit as st
 
 from rag import config, llm
 from rag.agent import run_agent
-from rag.documents import ingest
+from rag.documents import ingest, safe_filename
 from rag.search import search
 
 st.set_page_config(page_title="Chat with your docs", page_icon="📄")
@@ -19,7 +19,7 @@ with st.sidebar:
     if uploads and st.button("Ingest"):
         for up in uploads:
             with tempfile.TemporaryDirectory() as tmp:
-                path = Path(tmp) / Path(up.name).name  # strip any path components
+                path = Path(tmp) / safe_filename(up.name)
                 path.write_bytes(up.getvalue())
                 n = ingest(path)
             st.success(f"{up.name}: {n} chunks")
@@ -84,7 +84,7 @@ if question := st.chat_input("Ask something about your documents"):
                     reply = st.write_stream(llm.answer(backend, question, chunks, history))
             if chunks:
                 show_sources(chunks)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - UI error boundary: show any failure to the user
             reply = friendly_error(e)
             st.error(reply)
 

@@ -91,3 +91,23 @@ def test_ollama_agent_loop(indexed):
     assert result.searches[0][0] == "ERR-4471"
     tool_msg = client.calls[1]["messages"][-1]
     assert tool_msg["role"] == "tool" and "ERR-4471" in tool_msg["content"]
+
+
+def test_claude_agent_gives_up_if_model_keeps_calling_tools(indexed):
+    client = FakeClaude([NS(stop_reason="tool_use", content=[tool_use(f"t{i}", "x")]) for i in range(MAX_STEPS)])
+    assert "search limit" in run_agent("claude", "?", client=client).answer
+    assert len(client.requests) == MAX_STEPS
+
+
+def test_ollama_agent_withholds_tools_on_last_step_and_survives_bad_args(indexed):
+    bad = NS(function=NS(name="search_docs", arguments=None))
+    client = FakeOllama([NS(content="", tool_calls=[bad]) for _ in range(MAX_STEPS - 1)] + [NS(content="ok", tool_calls=None)])
+    assert run_agent("ollama", "?", client=client).answer == "ok"
+    assert client.calls[-1]["tools"] is None and client.calls[0]["tools"]
+    assert client.calls[1]["messages"][-1]["content"].startswith("Error:")
+
+
+def test_unknown_backend_agent():
+    import pytest
+    with pytest.raises(ValueError):
+        run_agent("gpt", "?")

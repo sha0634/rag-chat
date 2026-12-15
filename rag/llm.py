@@ -5,7 +5,7 @@ Two backends: Claude (Anthropic API, paid) and Ollama (local model, free).
 
 from __future__ import annotations
 
-from typing import Iterator
+from collections.abc import Iterator
 
 from rag import config
 from rag.search import Chunk
