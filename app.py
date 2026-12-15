@@ -45,7 +45,7 @@ if question := st.chat_input("Ask something about your documents"):
             try:
                 reply = st.write_stream(rag.answer(question, chunks, api_history))
             except anthropic.AuthenticationError:
-                reply = "Authentication failed — set ANTHROPIC_API_KEY (see README)."
+                reply = "Authentication failed — start with `python run.py` or set ANTHROPIC_API_KEY."
                 st.error(reply)
             except anthropic.APIError as e:
                 reply = f"API error: {e}"

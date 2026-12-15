@@ -14,16 +14,30 @@ Upload PDFs/text, ask questions, get answers grounded in your documents with cit
 
 ```bash
 cd ~/Desktop/rag-chat
-source .venv/bin/activate          # already created; else: python3 -m venv .venv && pip install -r requirements.txt
-export ANTHROPIC_API_KEY=sk-ant-...  # from console.anthropic.com
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
 ```
+
+Get an API key from console.anthropic.com.
 
 ## Run
 
 ```bash
 python ingest.py            # ingests ./docs (includes a sample.md)
-streamlit run app.py        # opens http://127.0.0.1:8501 (local only)
 ```
+
+Then start the app with **either** option:
+
+```bash
+# Option A: type the key when prompted (hidden, not saved anywhere)
+python run.py
+
+# Option B: set it as an environment variable first
+export ANTHROPIC_API_KEY=sk-ant-...
+streamlit run app.py
+```
+
+Both open http://127.0.0.1:8501 (local only). Never put your key in code or commit it.
 
 Try: "When are deployments allowed?" or "How fast must on-call acknowledge a page?"
 
