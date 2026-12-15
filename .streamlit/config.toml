@@ -1,0 +1,7 @@
+[server]
+# Local only: not reachable from other machines.
+address = "127.0.0.1"
+headless = true
+
+[browser]
+gatherUsageStats = false
