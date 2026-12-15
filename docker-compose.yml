@@ -1,0 +1,26 @@
+# Start:              docker compose up --build
+# With local Ollama:  docker compose --profile ollama up --build
+#                     docker compose exec ollama ollama pull llama3.1:8b
+# Open http://127.0.0.1:8501
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8501:8501"   # localhost only - not reachable from other machines
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}   # read from your shell or a .env file; never committed
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.1:8b}
+    volumes:
+      - rag-data:/data
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    # No ports published: only the app container can reach it over the compose network.
+    volumes:
+      - ollama-models:/root/.ollama
+
+volumes:
+  rag-data:
+  ollama-models:

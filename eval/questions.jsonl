@@ -1,0 +1,30 @@
+{"id": "q01", "question": "When are deployments allowed for Falcon?", "evidence": [{"source": "falcon_handbook.md", "text": "Tuesday and Thursday only"}], "must_contain": ["Tuesday", "Thursday"]}
+{"id": "q02", "question": "How quickly must the primary on-call acknowledge a page?", "evidence": [{"source": "falcon_handbook.md", "text": "within 15 minutes"}], "must_contain": ["15 minutes"]}
+{"id": "q03", "question": "What do I get as compensation for a week of being on call?", "evidence": [{"source": "falcon_handbook.md", "text": "one extra day off"}], "must_contain": ["day off"]}
+{"id": "q04", "question": "How do I undo a bad Falcon release?", "evidence": [{"source": "falcon_handbook.md", "text": "falcon deploy --rollback"}], "must_contain": ["--rollback"]}
+{"id": "q05", "question": "Which database does the Falcon backend use?", "evidence": [{"source": "falcon_handbook.md", "text": "PostgreSQL 16"}], "must_contain": ["PostgreSQL"]}
+{"id": "q06", "question": "How long is robot telemetry kept?", "evidence": [{"source": "falcon_handbook.md", "text": "stored for 90 days"}], "must_contain": ["90 days"]}
+{"id": "q07", "question": "What is the hotel limit per night in Zurich?", "evidence": [{"source": "expense_policy.md", "text": "260 EUR"}], "must_contain": ["260"]}
+{"id": "q08", "question": "Can I fly business class to a conference 8 hours away?", "evidence": [{"source": "expense_policy.md", "text": "longer than 10 hours"}], "must_contain": ["10 hours"]}
+{"id": "q09", "question": "What is form EXP-7 used for and what is the deadline?", "evidence": [{"source": "expense_policy.md", "text": "form EXP-7"}], "must_contain": ["30 days"]}
+{"id": "q10", "question": "Will the company pay for wine at a client dinner?", "evidence": [{"source": "expense_policy.md", "text": "Alcohol is never reimbursable"}], "must_contain": [["not", "never"]]}
+{"id": "q11", "question": "How much is the daily food allowance when travelling?", "evidence": [{"source": "expense_policy.md", "text": "55 EUR"}], "must_contain": ["55"]}
+{"id": "q12", "question": "How much is paid per kilometre when I drive my own car?", "evidence": [{"source": "expense_policy.md", "text": "0.30 EUR per kilometre"}], "must_contain": ["0.30"]}
+{"id": "q13", "question": "What does ERR-4471 mean?", "evidence": [{"source": "product_faq.md", "text": "ERR-4471"}], "must_contain": ["compressor"]}
+{"id": "q14", "question": "A customer sees E-205 on their thermostat. What should they do?", "evidence": [{"source": "product_faq.md", "text": "E-205"}], "must_contain": ["C-wire"]}
+{"id": "q15", "question": "Which Aurora model handles humidity and how many zones does it support?", "evidence": [{"source": "product_faq.md", "text": "adds humidity control"}], "must_contain": ["Pro", "eight"]}
+{"id": "q16", "question": "How long is the warranty on the AUR-300?", "evidence": [{"source": "product_faq.md", "text": "5-year warranty"}], "must_contain": ["5"]}
+{"id": "q17", "question": "My room sensor stopped responding, how do I fix it?", "evidence": [{"source": "product_faq.md", "text": "CR2032"}], "must_contain": ["battery"]}
+{"id": "q18", "question": "How do I wipe the thermostat back to factory settings?", "evidence": [{"source": "product_faq.md", "text": "15 seconds"}], "must_contain": ["15 seconds"]}
+{"id": "q19", "question": "Is there a restocking fee if I return an opened Aurora Mini?", "evidence": [{"source": "product_faq.md", "text": "except the\nMini"}], "must_contain": ["full"]}
+{"id": "q20", "question": "Someone pushed an AWS key to a public GitHub repo. What do we do first?", "evidence": [{"source": "incident_runbook.md", "text": "rotate it first"}], "must_contain": ["rotate"]}
+{"id": "q21", "question": "How fast must we respond to a SEV-2 outside working hours?", "evidence": [{"source": "incident_runbook.md", "text": "4 hours outside them"}], "must_contain": ["4 hours"]}
+{"id": "q22", "question": "I typed my password into a fake login page. What happens now?", "evidence": [{"source": "incident_runbook.md", "text": "entered their\npassword on a phishing page"}], "must_contain": ["reset"]}
+{"id": "q23", "question": "When is the post-incident review due for a SEV-1?", "evidence": [{"source": "incident_runbook.md", "text": "within 5 working days"}], "must_contain": ["5 working days"]}
+{"id": "q24", "question": "How many vacation days can I carry over to next year?", "evidence": [{"source": "onboarding.md", "text": "Up to 5 unused vacation days"}], "must_contain": ["5"]}
+{"id": "q25", "question": "What are the core hours?", "evidence": [{"source": "onboarding.md", "text": "Core hours are 10:00 to 15:00"}], "must_contain": ["10:00", "15:00"]}
+{"id": "q26", "question": "How much can I spend on courses and books per year?", "evidence": [{"source": "onboarding.md", "text": "1,200 EUR"}], "must_contain": ["1,200"]}
+{"id": "q27", "question": "What is the hotel limit in London, and how much learning budget do I get per year?", "evidence": [{"source": "expense_policy.md", "text": "260 EUR"}, {"source": "onboarding.md", "text": "1,200 EUR"}], "must_contain": ["260", "1,200"]}
+{"id": "q28", "question": "What approvals does a big database migration need, and who must approve an international trip?", "evidence": [{"source": "falcon_handbook.md", "text": "two approvals"}, {"source": "expense_policy.md", "text": "department director"}], "must_contain": ["two", "director"]}
+{"id": "q29", "question": "What is the company's parental leave policy?", "evidence": [], "expect_unknown": true}
+{"id": "q30", "question": "What colours does the Aurora Pro come in?", "evidence": [], "expect_unknown": true}

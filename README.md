@@ -1,52 +1,129 @@
-# Chat with your docs (RAG starter)
+# Chat with your docs (RAG)
 
-Upload PDFs/text, ask questions, get answers grounded in your documents with citations.
+[![CI](https://github.com/sha0634/rag-chat/actions/workflows/ci.yml/badge.svg)](https://github.com/sha0634/rag-chat/actions/workflows/ci.yml)
 
-**Pipeline:** read file → split into overlapping chunks → embed (Chroma's built-in MiniLM, runs locally) → store in Chroma (`chroma_db/`) → retrieve top-k chunks for a question → Claude answers using only those chunks.
+Ask questions about your PDFs and notes and get answers with citations. Built as a
+learning project. It covers hybrid retrieval, re-ranking, agentic RAG, local
+vs. hosted LLMs, and an evaluation harness that measures every change.
 
-| File | What it does |
+## Features
+
+- **Hybrid search.** Vector search (embeddings) and BM25 keyword search, merged with
+  Reciprocal Rank Fusion, then re-ranked by a cross-encoder.
+- **Two model backends.** Claude (Anthropic API) or any local model through **Ollama** (free, private).
+- **Agent mode.** The model calls a `search_docs` tool itself. It can search several times,
+  rephrase queries, and split multi-part questions.
+- **Evaluation harness.** 30 test questions. Measures retrieval hit rate, recall and MRR
+  per search mode, plus answer accuracy per backend.
+- **Engineering.** Unit tests, a Dockerfile with docker-compose, and GitHub Actions CI with a
+  retrieval-quality gate.
+
+## How it works
+
+```
+             ┌── vector search (Chroma + MiniLM) ──┐
+question ────┤                                     ├─ RRF fusion ─ cross-encoder rerank ─ top-k chunks
+             └── BM25 keyword search ──────────────┘                                          │
+                                                                                              ▼
+                                                     Claude / Ollama ── answer with [source, chunk] citations
+```
+
+In **agent mode** the model receives a `search_docs` tool instead of pre-fetched chunks
+and runs the pipeline above as many times as it needs.
+
+| Path | Purpose |
 |---|---|
-| `rag.py` | Chunking, ingest, retrieval, Claude call — the part to study |
+| `rag/documents.py` | Read PDF/TXT/MD, chunk, store in Chroma |
+| `rag/search.py` | Vector, BM25, RRF fusion, cross-encoder rerank |
+| `rag/llm.py` | Classic RAG answer step (Claude or Ollama, streamed) |
+| `rag/agent.py` | Agentic tool-calling loop (Claude or Ollama) |
 | `app.py` | Streamlit chat UI |
-| `ingest.py` | Bulk-ingest a folder from the command line |
+| `eval/` | Test questions and evaluation runner |
+| `docs/` | Sample (fictional) documents used by the app and the eval |
 
 ## Setup
 
 ```bash
-cd ~/Desktop/rag-chat
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
+python ingest.py                      # index ./docs
 ```
 
-Get an API key from console.anthropic.com.
+**Option 1: free local model (Ollama)**
+```bash
+brew install ollama                   # or https://ollama.com/download
+ollama serve &                        # listens on 127.0.0.1:11434
+ollama pull llama3.1:8b               # ~5 GB; use llama3.2:3b on 8-16 GB machines
+streamlit run app.py                  # pick "Ollama" in the sidebar
+```
 
-## Run
+**Option 2: Claude.** Get a key at console.anthropic.com.
+```bash
+python run.py                         # asks for the key (hidden input), then starts the app
+# or: export ANTHROPIC_API_KEY=sk-ant-... && streamlit run app.py
+```
+
+The app opens at http://127.0.0.1:8501 and only accepts connections from your machine.
+
+## Docker
 
 ```bash
-python ingest.py            # ingests ./docs (includes a sample.md)
+docker compose up --build                          # app only (Claude backend)
+docker compose --profile ollama up --build         # app + Ollama container
+docker compose exec ollama ollama pull llama3.1:8b
 ```
 
-Then start the app with **either** option:
+The port is published on `127.0.0.1` only. If you use plain `docker run`, keep it that way:
+`docker run -p 127.0.0.1:8501:8501 rag-chat`. A bare `-p 8501:8501` exposes the app to your whole network. The Ollama container publishes no port at all;
+only the app container can reach it. Pass your API key via your shell environment or a
+`.env` file (git-ignored). Note: Ollama inside Docker on a Mac runs on CPU only. For
+speed, run Ollama natively and use the app container alone.
+
+## Evaluation
 
 ```bash
-# Option A: type the key when prompted (hidden, not saved anywhere)
-python run.py
-
-# Option B: set it as an environment variable first
-export ANTHROPIC_API_KEY=sk-ant-...
-streamlit run app.py
+python -m eval.run --retrieval --k 2                    # free, compares all 4 search modes
+python -m eval.run --answers --backend ollama           # answer accuracy with a local model
+python -m eval.run --answers --backend ollama --agent   # same, agent mode
+python -m eval.run --answers --backend claude --agent   # Claude (uses API credits)
 ```
 
-Both open http://127.0.0.1:8501 (local only). Never put your key in code or commit it.
+Retrieval results on the sample docs (28 answerable questions, k=2):
 
-Try: "When are deployments allowed?" or "How fast must on-call acknowledge a page?"
+| mode | hit rate | MRR |
+|---|---|---|
+| vector | 89% | 0.86 |
+| bm25 | 93% | 0.95 |
+| hybrid | 96% | 0.91 |
+| **hybrid_rerank** | **100%** | **0.96** |
 
-## Experiments to learn from
+Vector search misses exact identifiers (form `EXP-7`, `SEV-2`). BM25 misses paraphrases.
+Hybrid search plus re-ranking gets both. CI fails if `hybrid_rerank` drops below 90%.
 
-1. Change `CHUNK_SIZE` / `CHUNK_OVERLAP` in `rag.py`, re-ingest (delete `chroma_db/` first), compare answers.
-2. Vary "Chunks to retrieve" and watch the Sources panel — when does it pull irrelevant chunks?
-3. Ask something not in the docs — does it correctly say it doesn't know?
-4. Swap in a different embedding model (e.g. `sentence-transformers`) and compare retrieval.
-5. Write 10 question/answer pairs and score accuracy automatically.
+Answer accuracy with a free local model (`llama3.1:8b` via Ollama, hybrid_rerank, k=4):
 
-Note: your uploaded documents are sent to the Claude API as context. Don't upload confidential material.
+| mode | accuracy | notes |
+|---|---|---|
+| classic RAG | 30/30 | |
+| agent | 29/30 | q07: the model quoted the standard hotel limit (180 EUR) instead of the high-cost-city limit for Zurich (260 EUR) |
+
+Answer grading is deliberately simple: the answer must contain the expected facts, or
+admit it doesn't know when the docs don't cover the question. Full per-question results
+are saved to `eval/results/`.
+
+## Tests
+
+```bash
+pytest -q
+```
+
+The agent loop is tested with fake model clients, so tests need no API key and no Ollama.
+
+## Ideas to try next
+
+- Chunk by headings instead of fixed sizes, and measure the effect with the eval.
+- Rewrite follow-up questions ("what about Fridays?") into standalone queries.
+- Grade answers with an LLM judge instead of keyword matching.
+- Build a harder eval: more documents, more distractors, smaller k.
+
+Note: documents you ask about are sent to the model you choose. With Ollama they never leave your machine.

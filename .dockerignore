@@ -1,0 +1,10 @@
+.venv/
+.git/
+.github/
+chroma_db/
+eval/.chroma_eval/
+eval/results/
+**/__pycache__/
+.pytest_cache/
+.env
+.DS_Store

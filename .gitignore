@@ -1,6 +1,9 @@
 .venv/
 chroma_db/
+eval/.chroma_eval/
+eval/results/
 __pycache__/
 *.pyc
+.pytest_cache/
 .env
 .DS_Store

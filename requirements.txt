@@ -1,4 +1,7 @@
-anthropic
-chromadb
-pypdf
-streamlit
+anthropic>=0.125,<1
+chromadb>=1.0
+fastembed>=0.7
+ollama>=0.6
+pypdf>=5.0
+rank_bm25>=0.2
+streamlit>=1.40

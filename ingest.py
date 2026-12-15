@@ -3,11 +3,11 @@
 import sys
 from pathlib import Path
 
-import rag
+from rag.documents import ingest_folder
 
-folder = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent / "docs")
-files = [p for p in folder.rglob("*") if p.suffix.lower() in {".pdf", ".txt", ".md"}]
-if not files:
+folder = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent / "docs"
+counts = ingest_folder(folder)
+if not counts:
     sys.exit(f"No .pdf/.txt/.md files in {folder}")
-for f in files:
-    print(f"{f.name}: {rag.ingest(f)} chunks")
+for name, n in counts.items():
+    print(f"{name}: {n} chunks")
